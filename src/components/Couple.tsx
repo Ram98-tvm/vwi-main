@@ -1,4 +1,4 @@
-import { WEDDING, COUPLE_PHOTO } from '@/config/site';
+import { WEDDING, COUPLE_PHOTO, COUPLE_PHOTO_FOCUS } from '@/config/site';
 import { useLang } from '@/lib/lang';
 import { TiltCard, Reveal } from '@/lib/ui';
 import Countdown from './Countdown';
@@ -15,6 +15,7 @@ export default function Couple() {
               <img
                 src={COUPLE_PHOTO}
                 alt={WEDDING.couple.names}
+                style={{ objectPosition: COUPLE_PHOTO_FOCUS }}
                 className="kenburns h-full w-full object-cover"
                 loading="lazy"
               />

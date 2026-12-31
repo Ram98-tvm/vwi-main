@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plane, TrainFront, Hotel, Copy, Check } from 'lucide-react';
+import { Plane, TrainFront, Hotel, Copy, Check, Bus, Sun } from 'lucide-react';
 import { WEDDING } from '@/config/site';
 import { useLang } from '@/lib/lang';
 import { useToast } from '@/lib/toast';
@@ -24,7 +24,19 @@ export default function TravelStay() {
     {
       icon: Hotel,
       title: t('Stay With Us', 'ठहरने का स्थान'),
-      body: `${WEDDING.travel.hotel.name} — ${pick(WEDDING.travel.hotel.note)} (${WEDDING.travel.hotel.phone})`,
+      body: `${WEDDING.travel.hotel.name} — ${pick(WEDDING.travel.hotel.note)}${
+        WEDDING.travel.hotel.phone ? ` (${WEDDING.travel.hotel.phone})` : ''
+      }`,
+    },
+    {
+      icon: Bus,
+      title: t('Transfers', 'आवागमन'),
+      body: pick(WEDDING.travel.transfers),
+    },
+    {
+      icon: Sun,
+      title: t('Good to Know', 'ध्यान रखें'),
+      body: pick(WEDDING.travel.goodToKnow),
     },
   ];
 
@@ -34,7 +46,7 @@ export default function TravelStay() {
         title={t('Travel & Stay', 'यात्रा एवं प्रवास')}
         kicker={t('We will take care of you', 'हम आपका ध्यान रखेंगे')}
       />
-      <div className="mt-8 space-y-4 md:grid md:grid-cols-3 md:gap-5 md:space-y-0">
+      <div className="mt-8 space-y-4 md:grid md:grid-cols-2 md:gap-5 lg:grid-cols-3 md:space-y-0">
         {cards.map((c, i) => (
           <TiltCard key={i} className="mx-auto w-full md:h-full">
             <Reveal className="md:h-full">
