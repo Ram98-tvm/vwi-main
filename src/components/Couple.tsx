@@ -1,4 +1,4 @@
-import { WEDDING, COUPLE_PHOTO, COUPLE_PHOTO_FOCUS } from '@/config/site';
+import { WEDDING, COUPLE_PHOTO, COUPLE_PHOTO_FOCUS, LOGO } from '@/config/site';
 import { useLang } from '@/lib/lang';
 import { TiltCard, Reveal } from '@/lib/ui';
 import Countdown from './Countdown';
@@ -21,24 +21,32 @@ export default function Couple() {
               />
             </div>
             <div className="absolute inset-0 bg-gradient-to-t from-[#3B0613]/70 via-transparent to-transparent" />
-            <div
-              className="gold-foil absolute -bottom-5 left-1/2 -translate-x-1/2 text-4xl"
-              style={{ fontFamily: 'var(--font-script)' }}
-            >
-              {WEDDING.couple.monogram}
-            </div>
+            {!LOGO.full && (
+              <div
+                className="gold-foil absolute -bottom-5 left-1/2 -translate-x-1/2 text-4xl"
+                style={{ fontFamily: 'var(--font-script)' }}
+              >
+                {WEDDING.couple.monogram}
+              </div>
+            )}
           </div>
           <div className="px-6 pb-7 pt-9">
             <Reveal>
               <p className="text-[10px] font-semibold uppercase tracking-[0.4em] text-crimson">
                 {t('The Couple', 'जोड़ा')}
               </p>
-              <h2
-                className="mt-2 text-3xl text-wine"
-                style={{ fontFamily: 'var(--font-script)' }}
-              >
-                {WEDDING.couple.groom} & {WEDDING.couple.bride}
-              </h2>
+              {LOGO.full ? (
+                <h2 className="mt-3">
+                  <img src={LOGO.full} alt={WEDDING.couple.names} className="mx-auto w-full max-w-[280px]" />
+                </h2>
+              ) : (
+                <h2
+                  className="mt-2 text-3xl text-wine"
+                  style={{ fontFamily: 'var(--font-script)' }}
+                >
+                  {WEDDING.couple.groom} & {WEDDING.couple.bride}
+                </h2>
+              )}
               <p className="mx-auto mt-4 max-w-[300px] text-sm leading-relaxed text-charcoal">
                 {pick(WEDDING.wording.invitation)}
               </p>

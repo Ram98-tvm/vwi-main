@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { WEDDING } from '@/config/site';
+import { WEDDING, LOGO } from '@/config/site';
 import { useLang } from '@/lib/lang';
 import { TiltCard } from '@/lib/ui';
 import { Filigree } from './Ornaments';
@@ -73,12 +73,16 @@ export default function Hero() {
                 <path d="M50 6 C 58 16, 66 18, 74 14 M50 6 C 42 16, 34 18, 26 14" fill="none" stroke="currentColor" strokeWidth="1" />
                 <path d="M50 94 C 58 84, 66 82, 74 86 M50 94 C 42 84, 34 82, 26 86" fill="none" stroke="currentColor" strokeWidth="1" />
               </svg>
-              <span
-                className="gold-foil-deep text-2xl"
-                style={{ fontFamily: 'var(--font-script)' }}
-              >
-                {WEDDING.couple.monogram}
-              </span>
+              {LOGO.markInk ? (
+                <img src={LOGO.markInk} alt={WEDDING.couple.monogram} className="relative w-[60px]" />
+              ) : (
+                <span
+                  className="gold-foil-deep text-2xl"
+                  style={{ fontFamily: 'var(--font-script)' }}
+                >
+                  {WEDDING.couple.monogram}
+                </span>
+              )}
             </div>
           </div>
 
