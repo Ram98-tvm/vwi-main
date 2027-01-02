@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { WEDDING } from '@/config/site';
+import { WEDDING, LOGO } from '@/config/site';
 import { useLang } from '@/lib/lang';
 import { burst } from '@/lib/stardust';
 
@@ -331,7 +331,16 @@ function Brooch() {
         className="absolute inset-0 flex items-center justify-center text-[25px] text-[#f6dc8c]"
         style={{ fontFamily: 'var(--font-script)', textShadow: '0 1px 2px rgba(0,0,0,.7)' }}
       >
-        {WEDDING.couple.monogram}
+        {LOGO.markGold ? (
+          <img
+            src={LOGO.markGold}
+            alt={WEDDING.couple.monogram}
+            className="w-[52px]"
+            style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.7))' }}
+          />
+        ) : (
+          WEDDING.couple.monogram
+        )}
       </span>
       {/* glint */}
       <span className="brooch-glint absolute left-1/2 top-1/2 h-[82px] w-[82px] -translate-x-1/2 -translate-y-1/2 rotate-45 overflow-hidden rounded-[10px]" />

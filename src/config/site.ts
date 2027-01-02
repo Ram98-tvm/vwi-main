@@ -9,9 +9,11 @@ import {
   BRIDE,
   COUNTDOWN_TO,
   COUPLE_PHOTO,
+  COUPLE_PHOTO_FOCUS,
   EVENTS as EVENT_INPUTS,
   GROOM,
   LIVESTREAM,
+  LOGO,
   MOMENTS,
   MONOGRAM,
   SHAGUN,
@@ -23,12 +25,13 @@ import {
   WEDDING_DATE,
   WORDING,
   type Bi,
+  type DressCode,
   type EventIcon,
   type EventPlace,
 } from './weddingConfig';
 
-export type { Bi, EventIcon };
-export { STORY, MOMENTS, COUPLE_PHOTO, SHOW, BRAND };
+export type { Bi, DressCode, EventIcon };
+export { STORY, MOMENTS, COUPLE_PHOTO, COUPLE_PHOTO_FOCUS, SHOW, BRAND, LOGO };
 
 /* ── date / time formatting (always in the wedding's own time zone) ─────── */
 
@@ -69,8 +72,9 @@ export function clock(date: string, time: string): Bi {
 }
 
 /** ISO date-time with offset, rolling end times past midnight to the next day. */
-function isoRange(date: string, start: string, end: string) {
+function isoRange(date: string, start: string, end?: string) {
   const s = at(date, start);
+  if (!end) return { start: s.toISOString(), end: new Date(s.getTime() + 3 * 3_600_000).toISOString() };
   let e = at(date, end);
   if (e <= s) e = new Date(e.getTime() + 86_400_000);
   return { start: s.toISOString(), end: e.toISOString() };
@@ -120,17 +124,18 @@ export interface WeddingEvent {
   time: Bi; // '6:00 PM onwards · Muhurat 6:24 PM'
   start: string; // ISO
   end: string; // ISO
-  subVenue: Bi;
+  subVenue?: Bi;
   place: Place;
   description: Bi;
+  meal?: Bi;
   photo: string;
-  dressWomen: { c: string; n: string }[];
-  dressMen: { c: string; n: string }[];
+  photoFocus: string;
+  dress: DressCode;
 }
 
 export const EVENTS: WeddingEvent[] = EVENT_INPUTS.map((e) => {
   const s = clock(e.date, e.start);
-  const en = e.showEndTime ? clock(e.date, e.end) : null;
+  const en = e.showEndTime && e.end ? clock(e.date, e.end) : null;
   const time: Bi = {
     en: en ? `${s.en} – ${en.en}` : `${s.en} onwards`,
     hi: en ? `${s.hi} – ${en.hi}` : `${s.hi} से`,
@@ -150,9 +155,10 @@ export const EVENTS: WeddingEvent[] = EVENT_INPUTS.map((e) => {
     subVenue: e.subVenue,
     place: e.place ? place(e.place) : MAIN_PLACE,
     description: e.description,
+    meal: e.meal,
     photo: e.photo,
-    dressWomen: e.dressWomen,
-    dressMen: e.dressMen,
+    photoFocus: e.photoFocus ?? '50% 25%',
+    dress: e.dress,
   };
 }).sort((a, b) => a.start.localeCompare(b.start)); // chronological, whatever order they're typed in
 
@@ -160,6 +166,14 @@ export const EVENTS: WeddingEvent[] = EVENT_INPUTS.map((e) => {
 export const EVENT_DAYS: { iso: string; label: Bi }[] = [...new Set(EVENTS.map((e) => e.dayISO))].map(
   (iso) => ({ iso, label: shortDay(iso) })
 );
+
+/** One entry per venue the events use, in order of first use, with its events. */
+export const VENUES: (Place & { events: Bi[] })[] = [];
+for (const e of EVENTS) {
+  const v = VENUES.find((x) => x.name === e.place.name);
+  if (v) v.events.push(e.title);
+  else VENUES.push({ ...e.place, events: [e.title] });
+}
 
 const countdownEvent = EVENTS.find((e) => e.id === COUNTDOWN_TO) ?? EVENTS.find((e) => e.dayISO === WEDDING_DATE);
 

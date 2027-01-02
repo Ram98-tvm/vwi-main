@@ -12,8 +12,9 @@ import {
   Clock3,
   Heart,
   Sparkles,
+  UtensilsCrossed,
 } from 'lucide-react';
-import { EVENTS, EVENT_DAYS, WEDDING, type WeddingEvent } from '@/config/site';
+import { EVENTS, EVENT_DAYS, WEDDING, longDate, type WeddingEvent, type Bi } from '@/config/site';
 import { useLang } from '@/lib/lang';
 import { downloadIcs } from '@/lib/ics';
 import { TiltCard, useInView } from '@/lib/ui';
@@ -90,18 +91,31 @@ export default function Celebrations() {
         </div>
       </div>
 
-      <div className="mt-8 space-y-10 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 xl:grid-cols-3">
-        {EVENTS.map((ev, i) => {
-          const dayIdx = EVENT_DAYS.findIndex((d) => d.iso === ev.dayISO);
-          const firstOfDay = EVENTS.findIndex((e) => e.dayISO === ev.dayISO);
+      <div className="mt-8 space-y-14">
+        {EVENT_DAYS.map((d, i) => {
+          const dayEvents = EVENTS.filter((e) => e.dayISO === d.iso);
+          const date = longDate(d.iso);
           return (
-            <EventCard
-              key={ev.id}
-              ev={ev}
-              refFn={(el) => {
-                if (firstOfDay === i && dayIdx >= 0) dayRefs.current[dayIdx] = el;
+            <section
+              key={d.iso}
+              ref={(el) => {
+                dayRefs.current[i] = el;
               }}
-            />
+              className="scroll-mt-32"
+            >
+              <div className="mb-6 flex items-center justify-center gap-4">
+                <span className="h-px w-10 bg-gold/50 md:w-16" />
+                <p className="text-center text-[11px] font-semibold uppercase tracking-[0.3em] text-gold">
+                  {t(`Day ${i + 1}`, `दिन ${i + 1}`)} · {pick(date)}
+                </p>
+                <span className="h-px w-10 bg-gold/50 md:w-16" />
+              </div>
+              <div className="mx-auto max-w-4xl space-y-10 md:grid md:grid-cols-2 md:gap-8 md:space-y-0">
+                {dayEvents.map((ev) => (
+                  <EventCard key={ev.id} ev={ev} />
+                ))}
+              </div>
+            </section>
           );
         })}
       </div>
@@ -109,13 +123,7 @@ export default function Celebrations() {
   );
 }
 
-function EventCard({
-  ev,
-  refFn,
-}: {
-  ev: WeddingEvent;
-  refFn: (el: HTMLElement | null) => void;
-}) {
+function EventCard({ ev }: { ev: WeddingEvent }) {
   const { t, pick } = useLang();
   const Icon = ICONS[ev.icon];
   const ride = ev.place;
@@ -132,14 +140,13 @@ function EventCard({
 
   return (
     <TiltCard className="mx-auto h-full w-full">
-      <article
-        ref={refFn}
-        className="card-cream h-full scroll-mt-32 overflow-hidden rounded-2xl"
+      <article className="card-cream h-full overflow-hidden rounded-2xl"
       >
         <div className="relative h-40 overflow-hidden">
           <img
             src={ev.photo}
             alt={pick(ev.title)}
+            style={{ objectPosition: ev.photoFocus }}
             className="kenburns h-full w-full object-cover"
             loading="lazy"
           />
@@ -170,10 +177,16 @@ function EventCard({
             </span>
             <span className="inline-flex items-center gap-1.5">
               <MapPin size={13} className="text-crimson" />
-              {pick(ev.subVenue)}
-              {ev.place.name !== WEDDING.venue.name && `, ${ev.place.name}`}
+              {[ev.subVenue && pick(ev.subVenue), ev.place.name].filter(Boolean).join(', ')}
             </span>
           </div>
+
+          {ev.meal && (
+            <p className="mt-1.5 inline-flex items-center gap-1.5 text-[12px] text-charcoal">
+              <UtensilsCrossed size={13} className="text-crimson" />
+              {pick(ev.meal)}
+            </p>
+          )}
 
           <p className="mt-3 text-[13px] leading-relaxed text-charcoal">
             {pick(ev.description)}
@@ -183,13 +196,26 @@ function EventCard({
           <p className="mt-4 text-center text-[9px] font-semibold uppercase tracking-[0.35em] text-[#9a7514]">
             {t('Dress Code', 'पोशाक')}
           </p>
-          <div className="mt-2 grid grid-cols-2 gap-3">
-            <DressRow
-              label={t('Women', 'महिलाएँ')}
-              swatches={ev.dressWomen}
-            />
-            <DressRow label={t('Men', 'पुरुष')} swatches={ev.dressMen} offset={ev.dressWomen.length} />
-          </div>
+          {(ev.dress.women || ev.dress.men) && (
+            <div className="mt-2 grid grid-cols-2 gap-3">
+              {ev.dress.women && (
+                <DressRow label={t('Women', 'महिलाएँ')} text={ev.dress.women.text} swatches={ev.dress.women.swatches} />
+              )}
+              {ev.dress.men && (
+                <DressRow
+                  label={t('Men', 'पुरुष')}
+                  text={ev.dress.men.text}
+                  swatches={ev.dress.men.swatches}
+                  offset={ev.dress.women?.swatches?.length ?? 0}
+                />
+              )}
+            </div>
+          )}
+          {ev.dress.note && (
+            <p className="mt-2 rounded-lg border border-gold/25 bg-parchment/60 p-2.5 text-center text-[12px] leading-relaxed text-charcoal">
+              {pick(ev.dress.note)}
+            </p>
+          )}
 
           <div className="mt-5 grid grid-cols-2 gap-2">
             <a
@@ -234,19 +260,23 @@ function EventCard({
 
 function DressRow({
   label,
-  swatches,
+  text,
+  swatches = [],
   offset = 0,
 }: {
   label: string;
-  swatches: { c: string; n: string }[];
+  text: Bi;
+  swatches?: { c: string; n: string }[];
   offset?: number;
 }) {
+  const { pick } = useLang();
   const [ref, inView] = useInView<HTMLDivElement>(0.6);
   return (
     <div ref={ref} className="rounded-lg border border-gold/25 bg-parchment/60 p-2.5">
       <p className="text-[9px] font-semibold uppercase tracking-[0.25em] text-crimson">
         {label}
       </p>
+      {swatches.length > 0 && (
       <div className="mt-1.5 flex items-center">
         {swatches.map((s, i) => (
           <span
@@ -263,9 +293,11 @@ function DressRow({
           />
         ))}
       </div>
-      <p className="mt-1 truncate text-[10px] text-charcoal/70">
-        {swatches.map((s) => s.n).join(' · ')}
-      </p>
+      )}
+      <p className="mt-1 text-[11px] leading-snug text-charcoal">{pick(text)}</p>
+      {swatches.length > 0 && (
+        <p className="mt-0.5 truncate text-[10px] text-charcoal/70">{swatches.map((s) => s.n).join(' · ')}</p>
+      )}
     </div>
   );
 }

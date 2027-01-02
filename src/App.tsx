@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { LangProvider, useLang } from '@/lib/lang';
 import { ToastProvider } from '@/lib/toast';
-import { WEDDING, SHOW, MOMENTS, SITE } from '@/config/site';
+import { WEDDING, SHOW, MOMENTS, SITE, LOGO } from '@/config/site';
 import { AudioToggle, PillBar } from '@/components/Controls';
 import Envelope from '@/components/Envelope';
 import Hero from '@/components/Hero';
@@ -180,7 +180,11 @@ function Footer({ onReplay }: { onReplay: () => void }) {
 
   return (
     <footer className="damask relative overflow-hidden rounded-2xl border border-gold/40 bg-crimson p-8 text-center shadow-xl">
-      <Heart size={18} className="mx-auto text-gold" fill="currentColor" />
+      {LOGO.markGold ? (
+        <img src={LOGO.markGold} alt="" className="mx-auto w-20" />
+      ) : (
+        <Heart size={18} className="mx-auto text-gold" fill="currentColor" />
+      )}
       <p
         ref={names}
         className="gold-foil mt-3 text-3xl md:text-4xl"

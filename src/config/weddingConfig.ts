@@ -23,6 +23,17 @@ export const BRIDE: Bi = { en: 'Tanya', hi: 'तान्या' };
 /** Seal / crest monogram. Leave '' to build it from initials ("V & T"). */
 export const MONOGRAM = '';
 
+/** The couple's logo (made from public/pics/V-T-logo.jpeg). Set a path to '' to
+ *  show the typed MONOGRAM there instead.
+ *  full     — flowers + V♥T + names + date, for cream backgrounds (Couple card)
+ *  markInk  — V♥T in charcoal & red, for cream backgrounds (hero crest)
+ *  markGold — V♥T in gold, for dark backgrounds (envelope seal, footer) */
+export const LOGO = {
+  full: '/brand/vt-logo-full.png',
+  markInk: '/brand/vt-logo-mark-ink.png',
+  markGold: '/brand/vt-logo-mark.png',
+};
+
 /* ─── 2. MAIN DATE, TIME ZONE & VENUE ───────────────────────────────────── */
 
 /** The wedding day — shown on the envelope, hero, footer, reveal card. */
@@ -37,15 +48,28 @@ export const TIME_ZONE = {
 
 /** Main venue (used by the hero, Venue section and any event without its own venue). */
 export const VENUE = {
-  name: 'KTDC Samudra',
-  city: 'Kovalam',
-  address: 'KTDC Samudra, Kovalam, Trivandrum, Kerala 695527',
+  name: 'Lagoona Beach Resort',
+  city: 'Thiruvananthapuram',
+  address: 'TC 65/3034(2), Kovalam Road, Pachalloor, Thiruvananthapuram, Kerala 695027',
   /** Coordinates (right-click the spot in Google Maps → copy the numbers).
    *  Set both to null to locate by address instead (Ola needs coordinates). */
-  lat: 8.3991 as number | null,
-  lng: 76.9735 as number | null,
+  lat: 8.4264 as number | null,
+  lng: 76.9593 as number | null,
   /** Optional: paste a Google Maps share link to use for "Directions". */
-  mapsLink: 'https://maps.app.goo.gl/Fgza6UFH2ywhFXfK9',
+  mapsLink: 'https://maps.app.goo.gl/EMZM86CZc2xvRg7KA',
+  /** Optional: shows a "Call" button in the Venue section. */
+  phone: '+91 79940 03555',
+  photo: 'https://gos3.ibcdn.com/2304f106a61511ecbdb10a58a9feac02.jpeg',
+};
+
+/** Second venue — the Christian wedding & reception.
+ *  The Venue section shows one card per venue used by the events. */
+const KTDC_SAMUDRA: EventPlace = {
+  name: 'KTDC Samudra',
+  address: 'KTDC Samudra, Kovalam, Thiruvananthapuram, Kerala 695527',
+  lat: 8.4001,
+  lng: 76.9733,
+  mapsLink: 'https://maps.app.goo.gl/FSjCCjhzgezWLgTX7',
   photo:
     'https://cf.bstatic.com/xdata/images/hotel/max1024x768/66180159.jpg?k=a783315146323984825829af26b2020dea069f6e2e3e2fe73c7b0a8a1e8bca2d&o=',
 };
@@ -60,6 +84,8 @@ export type EventPlace = {
   lat: number | null;
   lng: number | null;
   mapsLink?: string;
+  phone?: string;
+  photo?: string;
 };
 
 export interface EventInput {
@@ -68,177 +94,138 @@ export interface EventInput {
   icon: EventIcon;
   date: string; // 'YYYY-MM-DD'
   start: string; // 'HH:MM'
-  end: string; // 'HH:MM' (past midnight is fine — e.g. '01:00')
+  /** Optional 'HH:MM' (past midnight is fine). Never shown unless showEndTime;
+   *  without it, "Add to Calendar" saves a 3-hour block. */
+  end?: string;
   /** Show "6:00 PM – 9:00 PM" instead of "6:00 PM onwards". */
   showEndTime?: boolean;
   /** Extra note after the time, e.g. the muhurat. */
   timeNote?: Bi;
-  /** Hall / lawn inside the venue. */
-  subVenue: Bi;
+  /** Hall / lawn inside the venue (optional). */
+  subVenue?: Bi;
   /** Only if this event is somewhere other than the main VENUE. */
   place?: EventPlace;
   description: Bi;
+  /** Optional food line, e.g. "Lunch will be served". */
+  meal?: Bi;
   photo: string;
-  /** Dress code colour swatches: c = colour (hex), n = name. */
-  dressWomen: { c: string; n: string }[];
-  dressMen: { c: string; n: string }[];
+  /** Which part of the photo stays in frame: 'X% Y%' (0% 0% = top-left). Default '50% 25%'. */
+  photoFocus?: string;
+  dress: DressCode;
 }
+
+export type Swatch = { c: string; n: string }; // c = colour (hex), n = name
+export type DressSide = { text: Bi; swatches?: Swatch[] };
+/** Any mix: a general note, and/or separate women / men boxes. */
+export type DressCode = { note?: Bi; women?: DressSide; men?: DressSide };
 
 export const EVENTS: EventInput[] = [
   {
     id: 'haldi',
     title: { en: 'Haldi', hi: 'हल्दी' },
     icon: 'flower',
-    date: '2027-02-12',
-    start: '09:00',
-    end: '12:00',
-    subVenue: { en: 'Garden Courtyard', hi: 'गार्डन कोर्टयार्ड' },
+    date: '2027-01-14',
+    start: '12:30',
+    subVenue: { en: 'Lawn Area', hi: 'लॉन' },
     description: {
-      en: 'A morning drenched in turmeric, marigolds and laughter as blessings are showered on the bride and groom.',
-      hi: 'हल्दी, गेंदे के फूलों और हँसी से भरी सुबह, जिसमें वर-वधू पर आशीर्वाद वर्षित होता है।',
+      en: 'Think sunshine, colours, laughter and lots of haldi!',
+      hi: 'धूप, रंग, हँसी और ढेर सारी हल्दी!',
     },
-    photo:
-      'https://images.pexels.com/photos/33078527/pexels-photo-33078527.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    dressWomen: [
-      { c: '#F4C430', n: 'Marigold' },
-      { c: '#FFF3C4', n: 'Ivory' },
-    ],
-    dressMen: [
-      { c: '#E8D18B', n: 'Sunlit' },
-      { c: '#FFFFFF', n: 'White' },
-    ],
+    meal: { en: 'Lunch will be served at the venue', hi: 'स्थल पर दोपहर का भोजन परोसा जाएगा' },
+    photo: '/pics/garden-06.jpeg',
+    photoFocus: '50% 22%',
+    dress: {
+      note: {
+        en: 'No specific dress code — just wear something fun, colourful and comfortable!',
+        hi: 'कोई विशेष पोशाक नहीं — बस कुछ मज़ेदार, रंगीन और आरामदायक पहनें!',
+      },
+    },
   },
   {
     id: 'mehendi',
     title: { en: 'Mehendi', hi: 'मेहंदी' },
     icon: 'hand',
-    date: '2027-02-12',
-    start: '16:00',
-    end: '20:00',
-    subVenue: { en: 'Rose Lawn', hi: 'रोज़ लॉन' },
+    date: '2027-01-14',
+    start: '18:00',
+    subVenue: { en: 'Lawn Area', hi: 'लॉन' },
     description: {
-      en: 'Henna, folk songs and whispered secrets under the evening sky as the bride’s hands bloom.',
-      hi: 'शाम के आकाश तले मेहंदी, लोकगीत और मुस्कान — जब वधू के हाथ खिल उठते हैं।',
+      en: 'An evening of mehendi, music, dancing and all things festive!',
+      hi: 'मेहंदी, संगीत, नृत्य और उत्सव से भरी एक शाम!',
     },
-    photo:
-      'https://images.pexels.com/photos/19590224/pexels-photo-19590224.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    dressWomen: [
-      { c: '#2F9E44', n: 'Mehendi Green' },
-      { c: '#FDF6EE', n: 'Cream' },
-    ],
-    dressMen: [
-      { c: '#7BB661', n: 'Sage' },
-      { c: '#F5E9D0', n: 'Sand' },
-    ],
+    meal: { en: 'Dinner will be served at the venue', hi: 'स्थल पर रात्रि भोज परोसा जाएगा' },
+    photo: '/pics/garden-02.jpeg',
+    photoFocus: '50% 40%',
+    dress: {
+      note: {
+        en: 'No specific dress code — bring out your fun outfits!',
+        hi: 'कोई विशेष पोशाक नहीं — अपने सबसे मज़ेदार परिधान पहनें!',
+      },
+    },
   },
   {
-    id: 'sangeet',
-    title: { en: 'Sangeet', hi: 'संगीत' },
-    icon: 'music',
-    date: '2027-02-13',
-    start: '19:30',
-    end: '23:30',
-    subVenue: { en: 'Durbar Hall', hi: 'दरबार हॉल' },
-    description: {
-      en: 'A night of dhol beats, thumkas and family showdowns on the dance floor — bring your best moves.',
-      hi: 'ढोल की तान, ठुमके और डांस फ़्लोर पर परिवार की टक्कर — अपनी सबसे अच्छी अदाएँ लाइए।',
-    },
-    photo:
-      'https://images.pexels.com/photos/33885310/pexels-photo-33885310.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    dressWomen: [
-      { c: '#6E0D25', n: 'Wine' },
-      { c: '#D4AF37', n: 'Gold' },
-    ],
-    dressMen: [
-      { c: '#3B0613', n: 'Deep Wine' },
-      { c: '#111D4A', n: 'Midnight Blue' },
-    ],
-  },
-  {
-    id: 'baraat',
-    title: { en: 'Baraat', hi: 'बारात' },
-    icon: 'drum',
-    date: '2027-02-14',
-    start: '15:00',
-    end: '17:30',
-    showEndTime: true,
-    subVenue: { en: 'Palace Gate', hi: 'पैलेस गेट' },
-    description: {
-      en: 'The groom’s procession arrives in full swing — band, dhol, dancing and royal pomp at the palace gates.',
-      hi: 'वरपक्ष की भव्य बारात — बैंड, ढोल, नाच और शाही धूमधाम के साथ।',
-    },
-    photo:
-      'https://images.pexels.com/photos/35457634/pexels-photo-35457634.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    dressWomen: [
-      { c: '#C2185B', n: 'Rani Pink' },
-      { c: '#FFB300', n: 'Amber' },
-    ],
-    dressMen: [
-      { c: '#B8860B', n: 'Golden' },
-      { c: '#FDF6EE', n: 'Sherwani Ivory' },
-    ],
-  },
-  {
-    id: 'pheras',
-    title: { en: 'Wedding / Pheras', hi: 'विवाह / फेरे' },
+    id: 'wedding',
+    title: { en: 'South Indian Wedding', hi: 'दक्षिण भारतीय विवाह' },
     icon: 'flame',
     date: '2027-01-15',
-    start: '18:00',
-    end: '20:00',
-    timeNote: { en: 'Muhurat 6:24 PM', hi: 'शुभ मुहूर्त 6:24' },
-    subVenue: { en: 'Riverside Mandap', hi: 'रिवरसाइड मंडप' },
+    start: '12:00',
+    subVenue: { en: 'Hall', hi: 'हॉल' },
     description: {
-      en: 'Seven vows around the sacred fire as two families become one, under a canopy of roses and stars.',
-      hi: 'पवित्र अग्नि के सात फेरे — गुलाबों और सितारों के नीचे दो परिवार एक हो उठते हैं।',
+      en: 'Get ready for a beautiful traditional South Indian wedding ceremony.',
+      hi: 'एक सुंदर पारंपरिक दक्षिण भारतीय विवाह समारोह के लिए तैयार हो जाइए।',
     },
-    photo:
-      'https://images.pexels.com/photos/20494825/pexels-photo-20494825.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    dressWomen: [
-      { c: '#8a1230', n: 'Crimson' },
-      { c: '#D4AF37', n: 'Zari Gold' },
-    ],
-    dressMen: [
-      { c: '#6E0D25', n: 'Wine' },
-      { c: '#D4AF37', n: 'Gold Accent' },
-    ],
+    meal: { en: 'Followed by a special lunch (sadya)', hi: 'इसके बाद विशेष भोज (सद्या)' },
+    photo: '/pics/beach-05.jpeg',
+    photoFocus: '50% 12%',
+    dress: {
+      women: {
+        text: { en: 'Pretty silk sarees', hi: 'सुंदर सिल्क साड़ियाँ' },
+        swatches: [
+          { c: '#F3E5C0', n: 'Kasavu Cream' },
+          { c: '#C9A227', n: 'Zari Gold' },
+        ],
+      },
+      men: {
+        text: { en: 'Mundu and shirt / kurta', hi: 'मुंडू और शर्ट / कुर्ता' },
+        swatches: [
+          { c: '#FFFBF0', n: 'Off-white' },
+          { c: '#C9A227', n: 'Gold Border' },
+        ],
+      },
+    },
   },
   {
     id: 'reception',
-    title: { en: 'Reception', hi: 'प्रीतिभोज' },
-    icon: 'wine',
-    date: '2027-02-14',
-    start: '20:00',
-    end: '23:59',
-    subVenue: { en: 'Grand Ballroom', hi: 'ग्रैंड बॉलरूम' },
+    title: { en: 'Christian Wedding & Reception', hi: 'क्रिश्चियन विवाह एवं रिसेप्शन' },
+    icon: 'heart',
+    date: '2027-01-15',
+    start: '16:00',
+    place: KTDC_SAMUDRA,
     description: {
-      en: 'Candlelight, champagne and celebrations — an evening of blessings, dinner and dancing together.',
-      hi: 'मोमबत्तियों की रोशनी और जश्न — आशीर्वाद, भोज और संग नृत्य की शाम।',
+      en: 'Time to switch things up for an evening of love, celebrations, food and dancing! Transfers from Lagoona Beach Resort will be arranged for everyone.',
+      hi: 'अब बदलते अंदाज़ में — प्रेम, जश्न, भोजन और नृत्य की एक शाम! लगूना बीच रिज़ॉर्ट से सभी के लिए आने-जाने की व्यवस्था रहेगी।',
     },
-    photo:
-      'https://images.pexels.com/photos/33088102/pexels-photo-33088102.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    dressWomen: [
-      { c: '#1C1C2E', n: 'Black Tie Glam' },
-      { c: '#C9A227', n: 'Antique Gold' },
-    ],
-    dressMen: [
-      { c: '#14141F', n: 'Tuxedo Black' },
-      { c: '#5C0A1E', n: 'Burgundy' },
-    ],
+    photo: '/pics/beach-08.jpeg',
+    photoFocus: '50% 30%',
+    dress: {
+      note: {
+        en: 'Western / formal attire. Dress to impress! ✨',
+        hi: 'वेस्टर्न / फ़ॉर्मल पोशाक। सज-धज कर आइए! ✨',
+      },
+    },
   },
 ];
 
 /** The countdown counts to this event's start (use an id from EVENTS). */
-export const COUNTDOWN_TO = 'pheras';
+export const COUNTDOWN_TO = 'wedding';
 
 /* ─── 4. LIVESTREAM ─────────────────────────────────────────────────────── */
 
 export const LIVESTREAM = {
   url: 'https://www.youtube.com/@vignesh-tanya/live',
-  date: '2027-02-14',
-  start: '17:45',
-  end: '20:00',
-  photo:
-    'https://images.pexels.com/photos/39797456/pexels-photo-39797456.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  date: '2027-01-15',
+  start: '12:00',
+  end: '15:00',
+  photo: '/pics/beach-07.jpeg',
 };
 
 /* ─── 5. OUR STORY ──────────────────────────────────────────────────────── */
@@ -252,8 +239,7 @@ export const STORY: { chapter: Bi; year: string; title: Bi; text: Bi; photo: str
       en: 'A monsoon evening in Kochi, a shared umbrella and a conversation that refused to end. Neither knew this was the beginning.',
       hi: 'कोच्चि की एक बरसाती शाम, एक साझा छाता और एक बातचीत जो खत्म होने को न थी। दोनों नहीं जानते थे कि यही शुरुआत है।',
     },
-    photo:
-      'https://images.pexels.com/photos/38147801/pexels-photo-38147801.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    photo: '/pics/garden-01.jpeg',
   },
   {
     chapter: { en: 'Chapter II', hi: 'अध्याय II' },
@@ -263,8 +249,7 @@ export const STORY: { chapter: Bi; year: string; title: Bi; text: Bi; photo: str
       en: `On a backwater sunset in Alappuzha, ${GROOM.en} went down on one knee. ${BRIDE.en} said yes before he finished the question.`,
       hi: `आलप्पुझा की झील पर डूबते सूरज के साथ, ${GROOM.hi} घुटने पर बैठा। सवाल पूरा होने से पहले ही ${BRIDE.hi} ने हाँ कह दी।`,
     },
-    photo:
-      'https://images.pexels.com/photos/33558676/pexels-photo-33558676.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    photo: '/pics/beach-03.jpeg',
   },
   {
     chapter: { en: 'Chapter III', hi: 'अध्याय III' },
@@ -274,46 +259,59 @@ export const STORY: { chapter: Bi; year: string; title: Bi; text: Bi; photo: str
       en: 'With the blessing of our families, we begin our greatest chapter — and we want you beside us when we do.',
       hi: 'अपने परिवारों के आशीर्वाद से हम अपना सबसे सुंदर अध्याय शुरू कर रहे हैं — और हम चाहते हैं आप उसमें शामिल हों।',
     },
-    photo:
-      'https://images.pexels.com/photos/27132622/pexels-photo-27132622.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    photo: '/pics/beach-12.jpeg',
   },
 ];
 
 /* ─── 6. PHOTOS ─────────────────────────────────────────────────────────── */
 
 /** Large photo on "The Couple" card. */
-export const COUPLE_PHOTO =
-  'https://images.pexels.com/photos/27443852/pexels-photo-27443852.jpeg?auto=compress&cs=tinysrgb&h=650&w=940';
+export const COUPLE_PHOTO = '/pics/garden-07.jpeg';
+/** Which part of the couple photo stays in frame: 'X% Y%' (0% 0% = top-left). */
+export const COUPLE_PHOTO_FOCUS = '50% 22%';
 
 /** "Moments" carousel (any number of photos). */
 export const MOMENTS: string[] = [
-  'https://images.pexels.com/photos/17657612/pexels-photo-17657612.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  'https://images.pexels.com/photos/2102765/pexels-photo-2102765.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  'https://images.pexels.com/photos/38295675/pexels-photo-38295675.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  'https://images.pexels.com/photos/26559592/pexels-photo-26559592.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  'https://images.pexels.com/photos/32325269/pexels-photo-32325269.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  'https://images.pexels.com/photos/27443852/pexels-photo-27443852.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  '/pics/garden-03.jpeg',
+  '/pics/garden-04.jpeg',
+  '/pics/beach-01.jpeg',
+  '/pics/garden-07.jpeg',
+  '/pics/beach-04.jpeg',
+  '/pics/beach-06.jpeg',
+  '/pics/garden-08.jpeg',
+  '/pics/beach-09.jpeg',
+  '/pics/beach-10.jpeg',
+  '/pics/beach-11.jpeg',
 ];
 
 /* ─── 7. TRAVEL & STAY ──────────────────────────────────────────────────── */
 
 export const TRAVEL = {
   airport: {
-    en: 'Maharana Pratap Airport (UDR) · 28 km · ~45 min drive',
-    hi: 'महाराणा प्रताप हवाई अड्डा (UDR) · 28 किमी · लगभग 45 मिनट',
+    en: 'Trivandrum International Airport (TRV) · about 10 km from Lagoona Beach Resort · ~25 min drive',
+    hi: 'तिरुवनंतपुरम अंतरराष्ट्रीय हवाई अड्डा (TRV) · लगूना बीच रिज़ॉर्ट से लगभग 10 किमी · लगभग 25 मिनट',
   },
   railway: {
-    en: 'Udaipur City Railway Station · 4.5 km · ~15 min drive',
-    hi: 'उदयपुर सिटी रेलवे स्टेशन · 4.5 किमी · लगभग 15 मिनट',
+    en: 'Thiruvananthapuram Central Railway Station · about 9 km from Lagoona Beach Resort · ~25 min drive',
+    hi: 'तिरुवनंतपुरम सेंट्रल रेलवे स्टेशन · लगूना बीच रिज़ॉर्ट से लगभग 9 किमी · लगभग 25 मिनट',
   },
   hotel: {
-    name: 'Trident Udaipur',
+    name: 'Lagoona Beach Resort',
     note: {
-      en: `Special rates for wedding guests — mention “${GROOM.en} & ${BRIDE.en}” while booking.`,
-      hi: `विवाह अतिथियों के लिए विशेष दरें — बुकिंग के समय “${GROOM.hi} और ${BRIDE.hi}” बताएँ।`,
+      en: 'Room check-in from 14 January, 12 PM onwards.',
+      hi: 'कमरों में चेक-इन 14 जनवरी, दोपहर 12 बजे से।',
     } as Bi,
-    phone: '+91 294 241 8888',
+    /** Leave '' to hide. */
+    phone: '+91 79940 03555',
   },
+  transfers: {
+    en: 'Transfers from Lagoona Beach Resort to KTDC Samudra will be arranged for everyone on 15 January.',
+    hi: '15 जनवरी को लगूना बीच रिज़ॉर्ट से KTDC समुद्रा तक सभी के लिए आने-जाने की व्यवस्था की जाएगी।',
+  } as Bi,
+  goodToKnow: {
+    en: 'Expect around 25°C with high humidity — pack breathable, comfortable clothing. Bring your fanciest sunglasses and sunscreen!',
+    hi: 'लगभग 25°C तापमान और अधिक नमी रहेगी — हल्के, आरामदायक कपड़े लाएँ। अपने सबसे स्टाइलिश धूप के चश्मे और सनस्क्रीन लाना न भूलें!',
+  } as Bi,
 };
 
 /* ─── 8. SHAGUN (digital gift) ──────────────────────────────────────────── */
@@ -350,8 +348,8 @@ export const WORDING = {
     hi: 'आपका प्रेम और आशीर्वाद ही सबसे बड़ा उपहार है। यदि आप शगुन भेजना चाहें, तो नीचे डिजिटल रूप से भेज सकते हैं।',
   },
   footer: {
-    en: 'Made with love for our favourite people. We cannot wait to celebrate with you.',
-    hi: 'अपने प्रियजनों के लिए प्रेम से बनाया गया। आपके साथ उत्सव मनाने की प्रतीक्षा है।',
+    en: 'With love in our hearts — thank you for being part of our forever.',
+    hi: 'दिल में ढेर सारा प्यार लिए — हमारे सदा के सफ़र का हिस्सा बनने के लिए धन्यवाद।',
   },
   /** Message used by the Share button. */
   share: {
@@ -364,12 +362,12 @@ export const WORDING = {
 
 export const SHOW = {
   petalReveal: true,
-  story: true,
-  livestream: true,
+  story: false,
+  livestream: false,
   venue: true,
   moments: true,
   travel: true,
-  shagun: true,
+  shagun: false,
 };
 
 /* ─── 11. PLANNER WATERMARK (bottom-right, links to their site) ─────────── */
