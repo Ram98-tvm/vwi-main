@@ -13,6 +13,7 @@ import {
   EVENTS as EVENT_INPUTS,
   GROOM,
   LIVESTREAM,
+  LOGO,
   MOMENTS,
   MONOGRAM,
   SHAGUN,
@@ -30,7 +31,7 @@ import {
 } from './weddingConfig';
 
 export type { Bi, DressCode, EventIcon };
-export { STORY, MOMENTS, COUPLE_PHOTO, COUPLE_PHOTO_FOCUS, SHOW, BRAND };
+export { STORY, MOMENTS, COUPLE_PHOTO, COUPLE_PHOTO_FOCUS, SHOW, BRAND, LOGO };
 
 /* ── date / time formatting (always in the wedding's own time zone) ─────── */
 
@@ -71,8 +72,9 @@ export function clock(date: string, time: string): Bi {
 }
 
 /** ISO date-time with offset, rolling end times past midnight to the next day. */
-function isoRange(date: string, start: string, end: string) {
+function isoRange(date: string, start: string, end?: string) {
   const s = at(date, start);
+  if (!end) return { start: s.toISOString(), end: new Date(s.getTime() + 3 * 3_600_000).toISOString() };
   let e = at(date, end);
   if (e <= s) e = new Date(e.getTime() + 86_400_000);
   return { start: s.toISOString(), end: e.toISOString() };
@@ -133,7 +135,7 @@ export interface WeddingEvent {
 
 export const EVENTS: WeddingEvent[] = EVENT_INPUTS.map((e) => {
   const s = clock(e.date, e.start);
-  const en = e.showEndTime ? clock(e.date, e.end) : null;
+  const en = e.showEndTime && e.end ? clock(e.date, e.end) : null;
   const time: Bi = {
     en: en ? `${s.en} – ${en.en}` : `${s.en} onwards`,
     hi: en ? `${s.hi} – ${en.hi}` : `${s.hi} से`,

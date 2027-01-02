@@ -23,6 +23,17 @@ export const BRIDE: Bi = { en: 'Tanya', hi: 'तान्या' };
 /** Seal / crest monogram. Leave '' to build it from initials ("V & T"). */
 export const MONOGRAM = '';
 
+/** The couple's logo (made from public/pics/V-T-logo.jpeg). Set a path to '' to
+ *  show the typed MONOGRAM there instead.
+ *  full     — flowers + V♥T + names + date, for cream backgrounds (Couple card)
+ *  markInk  — V♥T in charcoal & red, for cream backgrounds (hero crest)
+ *  markGold — V♥T in gold, for dark backgrounds (envelope seal, footer) */
+export const LOGO = {
+  full: '/brand/vt-logo-full.png',
+  markInk: '/brand/vt-logo-mark-ink.png',
+  markGold: '/brand/vt-logo-mark.png',
+};
+
 /* ─── 2. MAIN DATE, TIME ZONE & VENUE ───────────────────────────────────── */
 
 /** The wedding day — shown on the envelope, hero, footer, reveal card. */
@@ -83,7 +94,9 @@ export interface EventInput {
   icon: EventIcon;
   date: string; // 'YYYY-MM-DD'
   start: string; // 'HH:MM'
-  end: string; // 'HH:MM' (past midnight is fine — e.g. '01:00')
+  /** Optional 'HH:MM' (past midnight is fine). Never shown unless showEndTime;
+   *  without it, "Add to Calendar" saves a 3-hour block. */
+  end?: string;
   /** Show "6:00 PM – 9:00 PM" instead of "6:00 PM onwards". */
   showEndTime?: boolean;
   /** Extra note after the time, e.g. the muhurat. */
@@ -113,7 +126,6 @@ export const EVENTS: EventInput[] = [
     icon: 'flower',
     date: '2027-01-14',
     start: '12:30',
-    end: '16:00',
     subVenue: { en: 'Lawn Area', hi: 'लॉन' },
     description: {
       en: 'Think sunshine, colours, laughter and lots of haldi!',
@@ -135,7 +147,6 @@ export const EVENTS: EventInput[] = [
     icon: 'hand',
     date: '2027-01-14',
     start: '18:00',
-    end: '22:00',
     subVenue: { en: 'Lawn Area', hi: 'लॉन' },
     description: {
       en: 'An evening of mehendi, music, dancing and all things festive!',
@@ -157,7 +168,6 @@ export const EVENTS: EventInput[] = [
     icon: 'flame',
     date: '2027-01-15',
     start: '12:00',
-    end: '15:00',
     subVenue: { en: 'Hall', hi: 'हॉल' },
     description: {
       en: 'Get ready for a beautiful traditional South Indian wedding ceremony.',
@@ -189,7 +199,6 @@ export const EVENTS: EventInput[] = [
     icon: 'heart',
     date: '2027-01-15',
     start: '16:00',
-    end: '23:00',
     place: KTDC_SAMUDRA,
     description: {
       en: 'Time to switch things up for an evening of love, celebrations, food and dancing! Transfers from Lagoona Beach Resort will be arranged for everyone.',
@@ -289,8 +298,8 @@ export const TRAVEL = {
   hotel: {
     name: 'Lagoona Beach Resort',
     note: {
-      en: 'Room check-in from 14 January, 12 PM onwards — timings can be adjusted to your arrival.',
-      hi: 'कमरों में चेक-इन 14 जनवरी, दोपहर 12 बजे से — आपके आगमन के अनुसार समय बदला जा सकता है।',
+      en: 'Room check-in from 14 January, 12 PM onwards.',
+      hi: 'कमरों में चेक-इन 14 जनवरी, दोपहर 12 बजे से।',
     } as Bi,
     /** Leave '' to hide. */
     phone: '+91 79940 03555',
@@ -339,8 +348,8 @@ export const WORDING = {
     hi: 'आपका प्रेम और आशीर्वाद ही सबसे बड़ा उपहार है। यदि आप शगुन भेजना चाहें, तो नीचे डिजिटल रूप से भेज सकते हैं।',
   },
   footer: {
-    en: 'Made with love for our favourite people. We cannot wait to celebrate with you.',
-    hi: 'अपने प्रियजनों के लिए प्रेम से बनाया गया। आपके साथ उत्सव मनाने की प्रतीक्षा है।',
+    en: 'With love in our hearts — thank you for being part of our forever.',
+    hi: 'दिल में ढेर सारा प्यार लिए — हमारे सदा के सफ़र का हिस्सा बनने के लिए धन्यवाद।',
   },
   /** Message used by the Share button. */
   share: {
@@ -353,12 +362,12 @@ export const WORDING = {
 
 export const SHOW = {
   petalReveal: true,
-  story: true,
-  livestream: true,
+  story: false,
+  livestream: false,
   venue: true,
   moments: true,
   travel: true,
-  shagun: true,
+  shagun: false,
 };
 
 /* ─── 11. PLANNER WATERMARK (bottom-right, links to their site) ─────────── */
